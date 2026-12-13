@@ -56,3 +56,9 @@ yarn-error.log*
 
 db.sqlite3
 .git-credentials
+
+# Gmail OAuth secrets and tokens
+credentials.json
+token.json
+token.pickle
+client_secret*.json

@@ -1,29 +1,39 @@
-# Gmail API with Python (OAuth 2.0 Authentication)
+# Gmail CLI: Send Email and List Labels with Python (OAuth 2.0)
 
-This project demonstrates how to use the Gmail API with Python.  
-It covers the following:
+Small command-line example of the Gmail API: authenticate once with OAuth 2.0, then list labels or send an email.
 
-- **Authenticate with OAuth 2.0** and save credentials locally.  
-- **Access Gmail labels** using the API.  
-- **Send emails programmatically** from Python.  
+## Setup
 
----
-
-## Setup Instructions
-
-### 1. Enable Gmail API and Download Credentials
-1. Go to the [Google Cloud Console](https://console.cloud.google.com/).  
-2. Create a new project (or select an existing one).  
-3. Navigate to **APIs & Services → Library** and enable the **Gmail API**.  
-4. Go to **APIs & Services → Credentials**.  
-5. Create **OAuth 2.0 Client IDs** credentials.  
-   - Application type: **Desktop App**  
-6. Download the file as `credentials.json` and place it in your project directory.
-
----
-
-### 2. Install Dependencies
-Make sure you have Python 3.7+ installed. Install required libraries:
+1. In the [Google Cloud Console](https://console.cloud.google.com/), create or pick a project.
+2. **APIs & Services → Library**: enable the **Gmail API**.
+3. **APIs & Services → OAuth consent screen**: configure it and add yourself as a test user.
+4. **APIs & Services → Credentials**: create an **OAuth client ID** of type **Desktop app**, download the JSON and save it as `credentials.json` in this folder.
+5. Install (Python 3.9+):
 
 ```bash
-pip install --upgrade google-api-python-client google-auth-httplib2 google-auth-oauthlib
+python -m venv venv && source venv/bin/activate
+pip install -r requirements.txt
+```
+
+## Usage
+
+The first run opens a browser for consent and saves `token.json`.
+
+```bash
+python main.py labels
+python main.py send --to someone@example.com --subject "Hi" --body "Hello from Python"
+```
+
+`--sender` (or the `GMAIL_SENDER` env var) sets the From address. It defaults to `me`, the authenticated account. Gmail only lets you send as the account itself or one of its configured aliases.
+
+## Tests
+
+```bash
+pip install pytest && pytest
+```
+
+## Security
+
+- `credentials.json` and `token.json` grant access to your mailbox. They are git-ignored; never commit them.
+- The old `token.pickle` format is no longer used (unpickling untrusted files can run code). Delete it and re-authenticate.
+- Scopes are `gmail.readonly` + `gmail.send`. If you change `SCOPES`, delete `token.json`.
